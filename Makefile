@@ -2,8 +2,14 @@
 #Julien Lesgourgues, 28.11.2011
 #Nils Schöneberg, Matteo Lucca, 27.02.2019
 
-MDIR := $(shell pwd)
+#MDIR := $(shell pwd)
+MDIR := .
+
 WRKDIR = $(MDIR)/build
+
+show:
+	@echo $(MDIR)
+	@echo $(WRKDIR)
 
 .base:
 	if ! [ -e $(WRKDIR) ]; then mkdir $(WRKDIR) ; mkdir $(WRKDIR)/lib; fi;
@@ -32,7 +38,7 @@ AR        = ar rv
 # substitute python3 to python in the line below, or you can simply
 # add a compilation option on the terminal command line:
 # "PYTHON=python3 make all" (Thanks to Marius Millea for python3 compatibility)
-PYTHON ?= python
+PYTHON ?= python3
 
 # your optimization flag
 OPTFLAG = -O3

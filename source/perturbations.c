@@ -8854,8 +8854,11 @@ int perturbations_derivs(double tau,
   photon_scattering_rate = pvecthermo[pth->index_th_dkappa];
 
   if (pba->has_idm == _TRUE_) {
-
-    if (ppt->has_idm_soundspeed == _TRUE_) {
+    
+    if (pba->cs2_seq > 0.) {                        // sequestered_baryons change 20260408
+      c2_idm = pba->cs2_seq;                        // sequestered_baryons change 20260408
+    }                                               // sequestered_baryons change 20260408
+    else if (ppt->has_idm_soundspeed == _TRUE_) {   // sequestered_baryons change 20260408
       c2_idm = pvecthermo[pth->index_th_c2_idm];
     }
     else {

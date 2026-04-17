@@ -931,7 +931,7 @@ int input_find_root(double *xzero,
 
   (*fevals)++;
   dx = 1.5*f1*dxdy;
-  if(dx < x1*_EPSILON_){
+  if(fabs(dx) < x1*_EPSILON_){
     /* In this special case, we are very close to the correct location already
        (or are even at the exact correct location) */
     *xzero = x1;
@@ -1195,9 +1195,10 @@ int input_get_guess(double *xguess,
       break;
     case Neff:
       for(index_ncdm=0;index_ncdm<ba.N_ncdm;++index_ncdm){
-        N_nonur_guess += ba.deg_ncdm[index_ncdm]* 1.0132;
+        N_nonur_guess += ba.deg_ncdm[index_ncdm]* pow(ba.T_ncdm[index_ncdm],4)/pow(4./11.,(4./3.));
       }
       N_nonur_guess += ba.Omega0_idr/ba.Omega0_g/(7./8.)*pow(11./4.,(4./3.));
+
       xguess[index_guess] = pfzw->target_value[index_guess] - N_nonur_guess;
       dxdy[index_guess] = 1.;
       break;
@@ -2860,6 +2861,8 @@ int input_read_parameters_species(struct file_content * pfc,
 
     class_read_flag("idm_soundspeed",ppt->has_idm_soundspeed);
   }
+
+  class_read_double("cs2_seq", pba->cs2_seq);                   // sequestered_baryons change 20260408
 
   /** 7.2.2) Dark Matter interacting with Dark Radiation, ETHOS-parametrization/NADM parametrization, see explanatory.ini */
 
@@ -5898,6 +5901,10 @@ int input_default_params(struct background *pba,
   /** 7.2.4.b) temperature scaling idm_g */
   pth->n_index_idm_g = 0;
   ppt->has_idm_soundspeed = _FALSE_;
+
+  pba->cs2_seq = 0.;    // sequestered_baryons change 20260408
+
+
 
   /* ** ADDITIONAL SPECIES ** */
 

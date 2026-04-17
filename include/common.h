@@ -15,7 +15,7 @@
 #ifndef __COMMON__
 #define __COMMON__
 
-#define _VERSION_ "v3.3.3"
+#define _VERSION_ "v3.3.4-seq-1.0"
 
 /* @cond INCLUDE_WITH_DOXYGEN */
 
@@ -69,7 +69,8 @@ typedef char FileName[_FILENAMESIZE_+_BASEPATHSIZE_];
 #define _DELIMITER_ "\t" /**< character used for delimiting titles in the title strings */
 
 #ifndef __CLASSDIR__
-#define __CLASSDIR__ "." /**< The directory of CLASS. This is set to the absolute path to the CLASS directory so this is just a failsafe. */
+#define __CLASSDIR__ ".." /**< The directory of CLASS. This is set to the absolute path to the CLASS directory so this is just a failsafe. */   // sequestered_baryons change 20260408
+
 #endif
 
 #define MIN(a,b) (((a)<(b)) ? (a) : (b) ) /**< the usual "min" function */

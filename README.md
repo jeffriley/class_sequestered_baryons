@@ -118,3 +118,10 @@ To get support, please open a new issue on the
 https://github.com/lesgourg/class_public
 
 webpage!
+
+This version
+------------
+
+This version of the code is based on CLASS v3.3.4, pulled 2026-04-07 from https://github.com/lesgourg/class_public.
+See README file in the sequestered_baryons directory.
+
