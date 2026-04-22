@@ -8857,6 +8857,10 @@ int perturbations_derivs(double tau,
     
     if (pba->cs2_seq > 0.) {                        // sequestered_baryons change 20260408
       c2_idm = pba->cs2_seq;                        // sequestered_baryons change 20260408
+      if (pba->cs2_adiabatic_scaling == _TRUE_) {   // sequestered_baryons change 20260422
+        c2_idm = pba->cs2_seq / (a * a);            // sequestered_baryons change 20260422
+        if (c2_idm > 1.0/3.0) c2_idm = 1.0/3.0;     // sequestered_baryons change 20260422
+      }                                             // sequestered_baryons change 20260422
     }                                               // sequestered_baryons change 20260408
     else if (ppt->has_idm_soundspeed == _TRUE_) {   // sequestered_baryons change 20260408
       c2_idm = pvecthermo[pth->index_th_c2_idm];

@@ -2864,6 +2864,15 @@ int input_read_parameters_species(struct file_content * pfc,
 
   class_read_double("cs2_seq", pba->cs2_seq);                   // sequestered_baryons change 20260408
 
+  // sequestered_baryons change 20260422
+  // read flag to determine if adaiabatic scaling is on or off (default is off)
+  class_read_string("cs2_adiabatic_scaling", string1);
+  if (strcmp(string1, "yes") == 0) {
+      pba->cs2_adiabatic_scaling = _TRUE_;
+  } else {
+      pba->cs2_adiabatic_scaling = _FALSE_;
+  }
+
   /** 7.2.2) Dark Matter interacting with Dark Radiation, ETHOS-parametrization/NADM parametrization, see explanatory.ini */
 
   /** 7.2.2.a) Amount of idr  */
@@ -5902,7 +5911,8 @@ int input_default_params(struct background *pba,
   pth->n_index_idm_g = 0;
   ppt->has_idm_soundspeed = _FALSE_;
 
-  pba->cs2_seq = 0.;    // sequestered_baryons change 20260408
+  pba->cs2_seq = 0.;                                                    // sequestered_baryons change 20260408
+  pba->cs2_adiabatic_scaling = _FALSE_;  /* default: constant cs2 */    // sequestered_baryons change 20260422
 
 
 

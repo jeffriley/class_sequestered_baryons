@@ -78,7 +78,8 @@ struct background
   double Gamma_dcdm;      /**< \f$ \Gamma_{dcdm} \f$: decay constant for decaying cold dark matter */
   double tau_dcdm;
 
-  double cs2_seq;           /* constant sound speed squared for sequestered baryons, overrides idm thermal c2 if > 0 */     // sequestered_baryons change 20260408
+  double cs2_seq;            /* constant sound speed squared for sequestered baryons, overrides idm thermal c2 if > 0 */    // sequestered_baryons change 20260408
+  int cs2_adiabatic_scaling; /* whether to scale cs2_seq by 1/a^2 */                                                        // sequestered_baryons change 20260422
 
   int N_ncdm;                            /**< Number of distinguishable ncdm species */
   /* the following parameters help to define tabulated ncdm p-s-d passed in file */
