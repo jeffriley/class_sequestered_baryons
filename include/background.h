@@ -80,6 +80,9 @@ struct background
 
   double cs2_seq;            /* constant sound speed squared for sequestered baryons, overrides idm thermal c2 if > 0 */    // sequestered_baryons change 20260408
   int cs2_adiabatic_scaling; /* whether to scale cs2_seq by 1/a^2 */                                                        // sequestered_baryons change 20260422
+  int cs2_thermal_history;   /* whether to enable piecewise thermal history */                                              // sequestered_baryons change 20260501
+  double f_T;                /* sequestered/visible photon temperature ratio (default 0.39) */                              // sequestered_baryons change 20260501
+  double z_dec_seq;          /* sequestered Compton-decoupling redshift (default 850) */                                    // sequestered_baryons change 20260501
 
   int N_ncdm;                            /**< Number of distinguishable ncdm species */
   /* the following parameters help to define tabulated ncdm p-s-d passed in file */
@@ -598,7 +601,6 @@ extern "C" {
 #define _h_P_ 6.62606896e-34
 /* remark: sigma_B = 2 pi^5 k_B^4 / (15h^3c^2) = 5.670400e-8
    = Stefan-Boltzmann constant in W/m^2/K^4 = Kg/K^4/s^3 */
-
 //@}
 
 /**

@@ -2866,12 +2866,35 @@ int input_read_parameters_species(struct file_content * pfc,
 
   // sequestered_baryons change 20260422
   // read flag to determine if adaiabatic scaling is on or off (default is off)
+  strcpy(string1, "");
   class_read_string("cs2_adiabatic_scaling", string1);
-  if (strcmp(string1, "yes") == 0) {
+    if (strcmp(string1, "yes") == 0) {
       pba->cs2_adiabatic_scaling = _TRUE_;
   } else {
       pba->cs2_adiabatic_scaling = _FALSE_;
   }
+
+  // sequestered_baryons change 20260501
+  // read flag to determine if piecewise thermal history is on or off (default is off)
+  strcpy(string1, "");
+  class_read_string("cs2_thermal_history", string1);
+  if (strcmp(string1, "yes") == 0) {
+      pba->cs2_thermal_history = _TRUE_;
+  } else {
+      pba->cs2_thermal_history = _FALSE_;
+  }
+
+  // sequestered_baryons change 20260501
+  // fail if user has set adiabatic scaling TRUE when thermal history is TRUE
+  // just a sanity check for the user really - could silently ignore, but better to
+  // point out the inconsistency to be sure the user knows what they're doing
+  class_test(pba->cs2_thermal_history == _TRUE_ && pba->cs2_adiabatic_scaling == _TRUE_,
+             errmsg,
+             "cs2_thermal_history and cs2_adiabatic_scaling cannot both be enabled");
+
+  class_read_double("f_T", pba->f_T);                           // sequestered_baryons change 20260501
+  class_read_double("z_dec_seq", pba->z_dec_seq);               // sequestered_baryons change 20260501
+
 
   /** 7.2.2) Dark Matter interacting with Dark Radiation, ETHOS-parametrization/NADM parametrization, see explanatory.ini */
 
@@ -5912,9 +5935,10 @@ int input_default_params(struct background *pba,
   ppt->has_idm_soundspeed = _FALSE_;
 
   pba->cs2_seq = 0.;                                                    // sequestered_baryons change 20260408
-  pba->cs2_adiabatic_scaling = _FALSE_;  /* default: constant cs2 */    // sequestered_baryons change 20260422
-
-
+  pba->cs2_adiabatic_scaling = _FALSE_; /* default: constant cs2 */     // sequestered_baryons change 20260422
+  pba->cs2_thermal_history = _FALSE_;   /* default: off */              // sequestered_baryons change 20260501
+  pba->f_T = 0.39;                      /* default: 0.39 */             // sequestered_baryons change 20260501
+  pba->z_dec_seq = 850.0;               /* default: 850.0 */            // sequestered_baryons change 20260501
 
   /* ** ADDITIONAL SPECIES ** */
 

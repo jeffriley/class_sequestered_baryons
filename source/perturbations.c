@@ -8855,14 +8855,37 @@ int perturbations_derivs(double tau,
 
   if (pba->has_idm == _TRUE_) {
     
-    if (pba->cs2_seq > 0.) {                        // sequestered_baryons change 20260408
-      c2_idm = pba->cs2_seq;                        // sequestered_baryons change 20260408
-      if (pba->cs2_adiabatic_scaling == _TRUE_) {   // sequestered_baryons change 20260422
-        c2_idm = pba->cs2_seq / (a * a);            // sequestered_baryons change 20260422
-        if (c2_idm > 1.0/3.0) c2_idm = 1.0/3.0;     // sequestered_baryons change 20260422
-      }                                             // sequestered_baryons change 20260422
-    }                                               // sequestered_baryons change 20260408
-    else if (ppt->has_idm_soundspeed == _TRUE_) {   // sequestered_baryons change 20260408
+    if (pba->cs2_seq > 0.0 || pba->cs2_thermal_history == _TRUE_) {                         // sequestered_baryons change 20260501
+      if (pba->cs2_thermal_history == _TRUE_) {                                             // sequestered_baryons change 20260501
+        /* Piecewise thermal history                                                        // sequestered_baryons change 20260501
+         * High z (Compton-coupled to dark photon bath): T = f_T * T_CMB(z)                 // sequestered_baryons change 20260501
+         * Low z (post-decoupling adiabatic):            T = T(z_dec) * ((1+z)/(1+z_dec))^2 // sequestered_baryons change 20260501
+         * cs2_seq is *ignored* in this mode; T_e(a) is set by f_T and z_dec_seq            // sequestered_baryons change 20260501
+         */                                                                                 // sequestered_baryons change 20260501
+        double a_dec = 1.0 / (1.0 + pba->z_dec_seq);                                        // sequestered_baryons change 20260501
+        double T_CMB_today = pba->T_cmb;                                                    // sequestered_baryons change 20260501
+        double T_e;                                                                         // sequestered_baryons change 20260501
+        if (a <= a_dec) {                                                                   // sequestered_baryons change 20260501
+          /* Compton-coupled regime: T_e tracks dark photon bath */                         // sequestered_baryons change 20260501
+          T_e = pba->f_T * T_CMB_today / a;                                                 // sequestered_baryons change 20260501
+        }                                                                                   // sequestered_baryons change 20260501
+        else {                                                                              // sequestered_baryons change 20260501
+          /* Adiabatic regime: T_e cools as a^-2 from anchor at decoupling */               // sequestered_baryons change 20260501
+          double T_at_dec = pba->f_T * T_CMB_today / a_dec;                                 // sequestered_baryons change 20260501
+          T_e = T_at_dec * (a_dec / a) * (a_dec / a);                                       // sequestered_baryons change 20260501
+        }                                                                                   // sequestered_baryons change 20260501
+        c2_idm = _k_B_ * T_e / (_m_p_ * _c_ * _c_);                                         // sequestered_baryons change 20260501
+        if (c2_idm > 1.0/3.0) c2_idm = 1.0/3.0;                                             // sequestered_baryons change 20260501
+      }                                                                                     // sequestered_baryons change 20260501
+      else if (pba->cs2_adiabatic_scaling == _TRUE_) {                                      // sequestered_baryons change 20260422
+        c2_idm = pba->cs2_seq / (a * a);                                                    // sequestered_baryons change 20260422
+        if (c2_idm > 1.0/3.0) c2_idm = 1.0/3.0;                                             // sequestered_baryons change 20260422
+      }                                                                                     // sequestered_baryons change 20260422
+      else {                                                                                // sequestered_baryons change 20260501
+          c2_idm = pba->cs2_seq;                                                            // sequestered_baryons change 20260408
+      }                                                                                     // sequestered_baryons change 20260501
+    }                                                                                       // sequestered_baryons change 20260408
+    else if (ppt->has_idm_soundspeed == _TRUE_) {                                           // sequestered_baryons change 20260408
       c2_idm = pvecthermo[pth->index_th_c2_idm];
     }
     else {
