@@ -1,5 +1,5 @@
 """
-Regenerate Figure 3 of Riley 2026 Sequestered Baryons paper from CLASS outputs.
+Generate constant figure of Riley 2026 Sequestered Baryons paper from CLASS outputs.
 
 Produces fig_class_constant.pdf (six panels) for the constant-sound-speed
 sequestered-baryon model:
@@ -105,7 +105,7 @@ def load_cl(root):
 
     # Load a CLASS C_ell file. Returns (ell, C_TT, C_EE, C_TE)
     
-    path = _find_file(root, 'cl.dat')
+    path = _find_file(root, 'cl_lensed.dat')
     data = np.loadtxt(path, comments='#')
     
     # CLASS default ordering: ell, TT, EE, TE, BB, phiphi, ...
@@ -231,6 +231,7 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 8.0))
     (axA, axB, axC), (axD, axE, axF) = axes
 
+
     # Panels (a-c): P(k)/P_LCDM at z = 0, 3, 5
     panel_for_z = {0.0: (axA, '(a) $z=0$'),
                    3.0: (axB, r'(b) $z=3$ (Lyman-$\alpha$)'),
@@ -246,7 +247,7 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
             ax.semilogx(k, r, color='k', ls=styles[label], lw=widths[label], label=label)
 
         ax.axhline(1.0, color='k', ls=':', lw=1.0, alpha=0.7)
-        ax.axhline(IRSIC_BOUND, color='k', ls='-.', lw=1.0, alpha=0.7, label=f'Iršič+17 ({IRSIC_BOUND})')
+        ax.axhline(IRSIC_BOUND, color='k', ls='-.', lw=1.0, alpha=0.7, label=f'Iršič+17 reference level ({IRSIC_BOUND})')
 
         ax.set_xlabel(r'$k\ [h/\mathrm{Mpc}]$', size=14)
         ax.set_ylabel(r'$P_\mathrm{seq}(k)/P_{\Lambda\mathrm{CDM}}(k)$', size=14)
@@ -256,7 +257,8 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
 
         ax.grid(True, alpha=0.25)
 
-        ax.legend(loc='lower left', fontsize=10, handlelength=5)
+        ax.legend(loc='lower left', fontsize=9, handlelength=5)
+
 
     # Panel (d): CMB TT residuals
     ell_lcdm = lcdm['ell']
@@ -284,7 +286,8 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
     axD.set_xlim(2, 2500)
     axD.set_ylim(-0.001, 0.001)
     axD.grid(True, alpha=0.25)
-    axD.legend(loc='lower left', fontsize=10, handlelength=5)
+    axD.legend(loc='lower left', fontsize=9, handlelength=5)
+
 
     # Panel (e): Absolute P(k) at z=3
     for label, run in runs.items():
@@ -299,7 +302,7 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
     axE.set_title(r'(e) Absolute $P(k)$ at $z=3$', size=16)
     axE.set_xlim(1e-3, 2e2)
     axE.grid(True, which='both', alpha=0.2)
-    axE.legend(loc='lower left', fontsize=10, handlelength=5)
+    axE.legend(loc='lower left', fontsize=9, handlelength=5)
 
     # Panel (f): P(k=10 h/Mpc)/P_LCDM vs redshift
     zs = sorted(lcdm['pk'].keys())
@@ -317,7 +320,7 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
         
         axF.plot(zs, ratios, marker='o', color='k', ls=styles[label], lw=widths[label], ms=6, label=label)
 
-    axF.axhline(IRSIC_BOUND, color='k', ls='-.', lw=1.0, alpha=0.7, label=f'Iršič+17 ({IRSIC_BOUND})')
+    axF.axhline(IRSIC_BOUND, color='k', ls='-.', lw=1.0, alpha=0.7, label=f'Iršič+17 reference level ({IRSIC_BOUND})')
     axF.axhline(1.0, color='k', ls=':', lw=1.0, alpha=0.7)
     axF.set_xlabel(r'Redshift $z$', size=14)
     axF.set_ylabel(rf'$P(k\!=\!{K_LYMAN_ALPHA:.0f}\,h/\mathrm{{Mpc}})/P_{{\Lambda\mathrm{{CDM}}}}$', size=14)
@@ -325,7 +328,7 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
     axF.set_xlim(-0.3, 5.3)
     axF.set_ylim(0.88, 1.02)
     axF.grid(True, alpha=0.25)
-    axF.legend(loc='lower right', fontsize=10, handlelength=5)
+    axF.legend(loc='lower right', fontsize=9, handlelength=5)
 
     #fig.suptitle(r'CLASS Boltzmann computation: sequestered baryons with constant $c_s^2 = k_B T_{\mathrm{seq}}/(m_p c^2)$', fontsize=12, y=1.00)
     fig.tight_layout()
@@ -342,6 +345,29 @@ def make_figure(lcdm, runs, styles, widths, outfile_base):
 # ======================================================================================
 # Print summary
 # ======================================================================================
+import hashlib, time
+def print_provenance(roots=(RUN_LCDM, RUN_T10, RUN_T100, RUN_T1000)):
+    print('\nINPUT FILE PROVENANCE:')
+    for root in roots:
+        for suffix in ('cl.dat', 'cl_lensed.dat'):
+            try: paths = [_find_file(root, suffix)]
+            except FileNotFoundError: continue
+            for p in paths:
+                h = hashlib.sha256(open(p,'rb').read()).hexdigest()[:12]
+                print(f'  {p}  mtime={time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))}  sha256={h}')
+        prefix = f'{root}_00_'
+        for fn in sorted(os.listdir(OUTPUT_DIR)):
+            if fn.startswith(prefix) and fn.endswith('pk.dat'):
+                p = os.path.join(OUTPUT_DIR, fn)
+                h = hashlib.sha256(open(p,'rb').read()).hexdigest()[:12]
+                print(f'  {p}  mtime={time.strftime("%Y-%m-%d %H:%M", time.localtime(os.path.getmtime(p)))}  sha256={h}')
+
+def load_cl_suffix(root, suffix):
+    # Load a CLASS C_ell file by explicit suffix ('cl.dat' or 'cl_lensed.dat').
+    path = _find_file(root, suffix)
+    data = np.loadtxt(path, comments='#')
+    ell  = data[:, 0].astype(int)
+    return ell, data[:, 1], data[:, 2], data[:, 3]
 
 def print_summary(lcdm, runs):
     print()
@@ -373,9 +399,13 @@ def print_summary(lcdm, runs):
     for label, run in runs.items():
         k_s, p_s = run['pk'][0.0]
         k, r     = ratio_on_common_k(k_s, p_s, k_l, p_l)
-        below    = r < 0.5
-        if below.any():
-            k_hm = k[np.argmax(below)]
+        below    = np.where(r < 0.5)[0]
+        if len(below):
+            j = below[0]
+            if j == 0:
+                k_hm = k[0]
+            else:  # log-k interpolation between bracketing points
+                k_hm = k[j-1] * (k[j]/k[j-1]) ** ((r[j-1]-0.5)/(r[j-1]-r[j]))
             print(f'    {label:<16s}  k_1/2 = {k_hm:7.2f} h/Mpc')
         else:
             print(f'    {label:<16s}  k_1/2 > k_max = {k.max():.1f} h/Mpc')
@@ -391,6 +421,28 @@ def print_summary(lcdm, runs):
         cl_s = run['cl_tt']
         rel  = np.abs((cl_s[mask] - cl_l[mask]) / cl_l[mask])
         print(f'    {label:<16s}  max |delta| = {100*rel.max():.5f} %')
+
+    # Lensed TT residuals, for comparison with the unlensed block above
+    print()
+    print('CMB |delta C_ell^TT / C_ell^TT| max over ell in [2, 2500], UNLENSED:')
+    try:
+        ell_l2, cl_l2, _, _ = load_cl_suffix(RUN_LCDM, 'cl.dat')
+        mask2 = (ell_l2 >= 2) & (ell_l2 <= 2500)
+        for label, (root) in [(r'$T_{\mathrm{seq}}=10$ K',   RUN_T10),
+                              (r'$T_{\mathrm{seq}}=100$ K',  RUN_T100),
+                              (r'$T_{\mathrm{seq}}=1000$ K', RUN_T1000)]:
+            ell_s, cl_s, _, _ = load_cl_suffix(root, 'cl.dat')
+            # align on common multipoles, as panel (d) does
+            common = np.intersect1d(ell_s, ell_l2)
+            cs = cl_s[np.isin(ell_s, common)]
+            cr = cl_l2[np.isin(ell_l2, common)]
+            msk = (common >= 2) & (common <= 2500)
+            rel = np.abs((cs[msk] - cr[msk]) / cr[msk])
+            print(f'    {label:<28s}  max |delta| = {100*rel.max():.5f} %')
+    except FileNotFoundError:
+        print('    (no cl_lensed.dat files found)')
+
+    print_provenance()
 
 
 # ======================================================================================
